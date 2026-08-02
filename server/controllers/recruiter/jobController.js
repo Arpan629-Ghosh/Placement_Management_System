@@ -70,7 +70,7 @@ const buildJobPostingEmailHtml = (job) => {
           <h3 style="margin:0 0 8px; font-size:18px; color:#111827;">Required skills</h3>
           <p style="margin:0 0 20px; line-height:1.6; color:#374151;">${skills}</p>
 
-          <a href="${frontendUrl}" style="display:inline-block; background:#2563eb; color:#ffffff; text-decoration:none; padding:12px 18px; border-radius:999px; font-weight:bold;">
+          <a href="${frontendUrl}/students/jobs/${job._id}" style="display:inline-block; background:#2563eb; color:#ffffff; text-decoration:none; padding:12px 18px; border-radius:999px; font-weight:bold;">
             Explore this opportunity
           </a>
         </div>
