@@ -4,6 +4,8 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { sendEmail } from "../utils/sendEmail.js";
 import mongoose from "mongoose";
+import { env } from "../config/env.js";
+
 
 // --> Send Email Helper
 
@@ -275,7 +277,7 @@ export const loginUser = async (req, res) => {
         role: user.role,
         email: user.email,
       },
-      process.env.JWT_SECRET,
+      env.jwtSecret,
       { expiresIn: "7d" },
     );
     return res.status(200).json({

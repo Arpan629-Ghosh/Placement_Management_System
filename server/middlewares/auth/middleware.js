@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import User from "../../models/User.js";
+import { env } from "../../config/env.js";
 
 export const authMiddleware = async (req, res, next) => {
   try {
@@ -17,7 +18,7 @@ export const authMiddleware = async (req, res, next) => {
     const token = authHeader.split(" ")[1];
 
     // 3️. Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, env.jwtSecret);
 
     // 4️. Fetch user from DB (IMPORTANT)
     const user = await User.findById(decoded.id).select("-passwordHash");

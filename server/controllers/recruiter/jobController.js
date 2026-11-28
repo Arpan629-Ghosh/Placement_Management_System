@@ -4,6 +4,7 @@ import RecruiterProfile from "../../models/RecruiterProfile.js";
 import { createNotification } from "../../services/notificationService.js";
 import { analyzeJob } from "../../ai/job.service.js";
 import { sendEmail } from "../../utils/sendEmail.js";
+import { env } from "../../config/env.js";
 
 const formatSalary = (salaryRange) => {
   if (!salaryRange) return "Compensation details available upon request";
@@ -36,7 +37,7 @@ const buildJobPostingEmailHtml = (job) => {
     (job.requiredSkills || []).slice(0, 6).join(" • ") ||
     "Details available in the portal";
   const frontendUrl =
-    process.env.CLIENT_URL || "https://pms-frontend-5y7o.onrender.com";
+    env.productionFrontendUrl || "https://pms-frontend-5y7o.onrender.com";
 
   return `
     <div style="font-family: Arial, sans-serif; background:#f6f8fb; padding:24px; color:#1f2937;">

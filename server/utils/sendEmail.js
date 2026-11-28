@@ -1,8 +1,9 @@
 import SibApiV3Sdk from "sib-api-v3-sdk";
+import { env } from "../config/env.js";
 
 const client = SibApiV3Sdk.ApiClient.instance;
 
-client.authentications["api-key"].apiKey = process.env.BREVO_API_KEY;
+client.authentications["api-key"].apiKey = env.brevoApiKey;
 
 const apiInstance = new SibApiV3Sdk.TransactionalEmailsApi();
 
@@ -10,7 +11,7 @@ export const sendEmail = async ({ to, subject, html }) => {
   await apiInstance.sendTransacEmail({
     sender: {
       name: "PMS System",
-      email: process.env.SENDER_EMAIL,
+      email: env.senderEmail,
     },
     to: [{ email: to }],
     subject,

@@ -4,6 +4,7 @@ import { createNotification } from "../../services/notificationService.js";
 import RecruiterProfile from "../../models/RecruiterProfile.js";
 import StudentProfile from "../../models/StudentProfile.js";
 import { sendEmail } from "../../utils/sendEmail.js";
+import { env } from "../../config/env.js";
 
 const formatStatusLabel = (status) =>
   status?.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
@@ -30,7 +31,7 @@ const buildApplicationStatusEmailHtml = ({
 }) => {
   const statusLabel = formatStatusLabel(status);
   const frontendUrl =
-    process.env.CLIENT_URL || "https://pms-frontend-5y7o.onrender.com";
+    env.productionFrontendUrl || "https://pms-frontend-5y7o.onrender.com";
   const remarksText = remarks || "No additional remarks were provided.";
 
   return `
@@ -66,7 +67,7 @@ const buildInterviewScheduledEmailHtml = ({
   meetingLink,
 }) => {
   const frontendUrl =
-    process.env.CLIENT_URL || "https://pms-frontend-5y7o.onrender.com";
+    env.productionFrontendUrl || "https://pms-frontend-5y7o.onrender.com";
   const meetingDetails = meetingLink
     ? `<p style="margin:0 0 10px; line-height:1.6; color:#374151;"><strong>Meeting link:</strong> <a href="${meetingLink}" style="color:#2563eb;">${meetingLink}</a></p>`
     : "";

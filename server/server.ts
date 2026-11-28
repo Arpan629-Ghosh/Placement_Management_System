@@ -1,4 +1,3 @@
-import "./config/env.js";
 import express from "express";
 import cors from "cors";
 import "./utils/cron.js";
@@ -10,6 +9,7 @@ import studentRoutes from "./routes/student/studentRoutes.js";
 import recruiterRoutes from "./routes/recruiter/recruiterRoutes.js";
 import notificationRoutes from "./routes/notification/notificationRoutes.js";
 import path from "path";
+import { env } from "./config/env.js";
 
 // Connect Database
 connectDB();
@@ -17,7 +17,7 @@ connectDB();
 const app = express();
 
 //Middleware
-const allowedOrigins = ["http://localhost:5173", process.env.CLIENT_URL];
+const allowedOrigins = ["http://localhost:5173", env.productionFrontendUrl];
 
 app.use(
   cors({
@@ -48,7 +48,7 @@ app.use("/api/recruiter", recruiterRoutes);
 app.use("/api/notifications", notificationRoutes);
 
 //Server Port
-const PORT = process.env.PORT || 5000;
+const PORT = env.port;
 
 //Start server
 app.listen(PORT, () => {
