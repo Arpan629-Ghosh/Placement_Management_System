@@ -1,6 +1,7 @@
-import mongoose from "mongoose";
+import mongoose, {Schema} from "mongoose";
+import { Notification } from "../types/models/notification.js";
 
-const notificationSchema = new mongoose.Schema(
+const notificationSchema = new Schema<Notification>(
   {
     recipient: {
       type: mongoose.Schema.Types.ObjectId,
@@ -41,4 +42,4 @@ const notificationSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-export default mongoose.model("Notification", notificationSchema);
+export default mongoose.model<Notification>("Notification", notificationSchema);

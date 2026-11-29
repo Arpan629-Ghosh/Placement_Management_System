@@ -1,6 +1,7 @@
-import mongoose from "mongoose";
+import mongoose, {Schema} from "mongoose";
+import { Report } from "../types/models/report.js";
 
-const reportSchema = new mongoose.Schema(
+const reportSchema = new Schema<Report>(
   {
     totalStudents: Number,
     totalRecruiters: Number,
@@ -15,4 +16,4 @@ const reportSchema = new mongoose.Schema(
   },
 );
 
-export default mongoose.model("Report", reportSchema);
+export default mongoose.model<Report>("Report", reportSchema);

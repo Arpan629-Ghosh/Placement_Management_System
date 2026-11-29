@@ -1,6 +1,7 @@
-import mongoose from "mongoose";
+import mongoose, {Schema} from "mongoose";
+import { Certification, StudentProfile, WorkExperience } from "../types/models/studentProfile.js";
 
-const workExperienceSchema = new mongoose.Schema(
+const workExperienceSchema = new Schema<WorkExperience>(
   {
     company: {
       type: String,
@@ -20,7 +21,7 @@ const workExperienceSchema = new mongoose.Schema(
   { _id: false },
 );
 
-const certificationSchema = new mongoose.Schema(
+const certificationSchema = new Schema<Certification>(
   {
     title: {
       type: String,
@@ -35,7 +36,7 @@ const certificationSchema = new mongoose.Schema(
   { _id: false },
 );
 
-const studentProfileSchema = new mongoose.Schema(
+const studentProfileSchema = new Schema<StudentProfile>(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
@@ -60,13 +61,6 @@ const studentProfileSchema = new mongoose.Schema(
     },
 
     yearOfPassing: Number,
-
-    // resume: {
-    //   url: String,
-    //   public_id: String,
-    //   format: String,
-    //   version: Number,
-    // },
 
     resume: {
       url: String,
@@ -129,9 +123,16 @@ const studentProfileSchema = new mongoose.Schema(
       ],
 
       missingSkills: [String],
-      strengths: [],
 
-      weaknesses: [],
+      strengths: {
+        type: [String],
+        default: [],
+      },
+
+      weaknesses: {
+        type: [String],
+        default: [],
+      },
 
       suggestions: [String],
 
@@ -145,6 +146,6 @@ const studentProfileSchema = new mongoose.Schema(
 
 studentProfileSchema.index({ department: 1, yearOfPassing: 1 });
 
-const StudentProfile = mongoose.model("StudentProfile", studentProfileSchema);
+const StudentProfile = mongoose.model<StudentProfile>("StudentProfile", studentProfileSchema);
 
 export default StudentProfile;

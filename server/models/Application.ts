@@ -1,6 +1,7 @@
-import mongoose from "mongoose";
+import mongoose, {Schema} from "mongoose";
+import { Application } from "../types/models/application.js";
 
-const applicationSchema = new mongoose.Schema(
+const applicationSchema = new Schema<Application>(
   {
     job: {
       type: mongoose.Schema.Types.ObjectId,
@@ -99,5 +100,5 @@ applicationSchema.index({ student: 1 });
 applicationSchema.index({ job: 1 });
 applicationSchema.index({ status: 1 });
 
-const Application = mongoose.model("Application", applicationSchema);
+const Application = mongoose.model<Application>("Application", applicationSchema);
 export default Application;

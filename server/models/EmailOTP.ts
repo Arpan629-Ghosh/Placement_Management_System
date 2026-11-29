@@ -1,6 +1,7 @@
-import mongoose from "mongoose";
+import mongoose, {Schema} from "mongoose";
+import { EmailOTP } from "../types/models/emailOtp.js";
 
-const emailOTPSchema = new mongoose.Schema(
+const emailOTPSchema = new Schema<EmailOTP>(
   {
     email: {
       type: String,
@@ -19,5 +20,5 @@ const emailOTPSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const EmailOTP = mongoose.model("EmailOTP", emailOTPSchema);
+const EmailOTP = mongoose.model<EmailOTP>("EmailOTP", emailOTPSchema);
 export default EmailOTP;

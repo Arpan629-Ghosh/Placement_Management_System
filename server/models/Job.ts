@@ -1,6 +1,7 @@
-import mongoose from "mongoose";
+import mongoose, {Schema} from "mongoose";
+import { Job } from "../types/models/job.js";
 
-const jobSchema = new mongoose.Schema(
+const jobSchema = new Schema<Job>(
   {
     recruiter: {
       type: mongoose.Schema.Types.ObjectId,
@@ -99,5 +100,5 @@ jobSchema.index({ status: 1 });
 jobSchema.index({ applicationDeadline: 1 });
 jobSchema.index({ recruiter: 1 });
 
-const Job = mongoose.model("Job", jobSchema);
+const Job = mongoose.model<Job>("Job", jobSchema);
 export default Job;

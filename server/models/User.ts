@@ -1,6 +1,7 @@
-import mongoose from "mongoose";
+import mongoose, {Schema} from "mongoose";
+import { User } from "../types/models/user.js";
 
-const userSchema = new mongoose.Schema(
+const userSchema = new Schema<User>(
   {
     name: {
       type: String,
@@ -44,5 +45,5 @@ const userSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-const User = mongoose.model("User", userSchema);
+const User = mongoose.model<User>("User", userSchema);
 export default User;

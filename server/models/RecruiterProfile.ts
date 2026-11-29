@@ -1,6 +1,7 @@
-import mongoose from "mongoose";
+import mongoose, {Schema} from "mongoose";
+import { RecruiterProfile } from "../types/models/recruiterProfile.js";
 
-const recruiterProfileSchema = new mongoose.Schema(
+const recruiterProfileSchema = new Schema<RecruiterProfile>(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
@@ -57,4 +58,4 @@ recruiterProfileSchema.index({
   approvalStatus: 1,
 });
 
-export default mongoose.model("RecruiterProfile", recruiterProfileSchema);
+export default mongoose.model<RecruiterProfile>("RecruiterProfile", recruiterProfileSchema);
