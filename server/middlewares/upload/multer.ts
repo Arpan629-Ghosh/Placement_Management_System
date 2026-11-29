@@ -1,4 +1,5 @@
 import multer from "multer";
+import { AppError } from "../../errors/AppError.js";
 
 const storage = multer.memoryStorage();
 
@@ -11,7 +12,7 @@ const upload = multer({
     if (file.mimetype === "application/pdf") {
       cb(null, true);
     } else {
-      cb(new Error("Only PDF files are allowed"), false);
+      cb(new AppError(400, "Only PDF files are allowed"));
     }
   },
 });

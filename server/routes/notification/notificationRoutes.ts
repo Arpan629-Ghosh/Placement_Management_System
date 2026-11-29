@@ -7,8 +7,9 @@ import {
   markAsRead,
 } from "../../controllers/Notification/notification.js";
 const router = express.Router();
+router.use(authMiddleware);
 
-router.get("/", authMiddleware, getMyNotifications);
-router.patch("/:id/read", authMiddleware, markAsRead);
-router.patch("/read-all", authMiddleware, markAllAsRead);
+router.get("/", getMyNotifications);
+router.patch("/:id/read", markAsRead);
+router.patch("/read-all", markAllAsRead);
 export default router;

@@ -23,61 +23,54 @@ import imageUpload from "../../middlewares/upload/imageUpload.js";
 const router = express.Router();
 
 // router.get("/resume/preview", proxyResumePreview);
+router.use(authMiddleware, isStudent);
 
-router.get("/dashboard", authMiddleware, isStudent, getStudentDashboard);
+router.get("/dashboard",  getStudentDashboard);
 
 /* ===============================
    Student Profile CRUD
 ================================= */
 
 // CREATE Profile
-router.post("/profile", authMiddleware, isStudent, createStudentProfile);
+router.post("/profile", createStudentProfile);
 
 // GET My Profile
-router.get("/profile", authMiddleware, isStudent, getStudentProfile);
+router.get("/profile", getStudentProfile);
 
 // UPDATE My Profile
-router.put("/profile", authMiddleware, isStudent, updateStudentProfile);
+router.put("/profile", updateStudentProfile);
 
 // DELETE My Profile (optional but clean)
-router.delete("/profile", authMiddleware, isStudent, deleteStudentProfile);
+router.delete("/profile", deleteStudentProfile);
 
 router.post(
   "/upload-resume",
-  authMiddleware,
-  isStudent,
   upload.single("resume"),
   uploadResume,
 );
 
 router.post(
   "/upload-profile-picture",
-  authMiddleware,
-  isStudent,
   imageUpload.single("profilePicture"),
   uploadProfilePicture,
 );
 
-router.get("/jobs", authMiddleware, isStudent, getAvailaibleJobs);
+router.get("/jobs", getAvailaibleJobs);
 
-router.post("/apply/:jobId", authMiddleware, isStudent, applyForJob);
+router.post("/apply/:jobId", applyForJob);
 
-router.get("/jobs/:jobId", authMiddleware, isStudent, getJobDetails);
+router.get("/jobs/:jobId", getJobDetails);
 
-router.get("/applications", authMiddleware, isStudent, getMyApplication);
+router.get("/applications", getMyApplication);
 router.get(
   "/jobs/:jobId/application-status",
-  authMiddleware,
-  isStudent,
   getApplicationStatus,
 );
 
 router.get(
   "/applications/:applicationId",
-  authMiddleware,
-  isStudent,
   getApplicationDetails,
 );
 
-router.get("/recommended-jobs", authMiddleware, isStudent, getRecommendedJobs);
+router.get("/recommended-jobs", getRecommendedJobs);
 export default router;

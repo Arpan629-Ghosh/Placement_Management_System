@@ -6,6 +6,7 @@ import connectDB from "./config/db.js";
 import path from "path";
 import { env } from "./config/env.js";
 import { apiRouter } from "./routes/index.js";
+import { errorHandler } from "./middlewares/errorHandler/errorHandler.js";
 
 export function createApp() {
   const app = express();
@@ -37,7 +38,9 @@ export function createApp() {
     res.send("Placement Management System Server is runnung");
   });
 
-  app.use(apiRouter);
+  app.use("/api",apiRouter);
+
+  app.use(errorHandler);
 
   return app;
 }
