@@ -41,7 +41,7 @@ Each role is redirected to its own dashboard after authentication.
 | Tailwind CSS     | Styling                 |
 | Framer Motion    | Animations              |
 | Lucide React     | Icons                   |
-| JavaScript / JSX | Application development |
+| TypeScript / TSX | Application development |
 
 ---
 
@@ -747,6 +747,11 @@ npm run dev
 
 The Vite development server will start the frontend locally.
 
+Run the TypeScript checks with:
+
+bash
+npm run typecheck
+
 ---
 
 # 30. Production Build
@@ -906,7 +911,7 @@ The current frontend represents **PMS V1**.
 
 Planned V2 improvements include:
 
-* JSX → TSX migration
+* Complete API response typing
 * TanStack Query
 * Improved API abstraction/HBA
 * Removal of unnecessary AsyncThunks
