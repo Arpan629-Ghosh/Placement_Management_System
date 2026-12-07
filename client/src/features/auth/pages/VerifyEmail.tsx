@@ -1,15 +1,14 @@
 import { useState, useRef, useEffect } from "react";
-import { useAppDispatch as useDispatch } from "@/app/hooks";
-import { verifyEmail, resendOtp } from "@/features/auth/authThunks";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import logo from "@/assets/logo.png";
 import college from "@/assets/college.png";
-
+import { useVerifyEmail } from "@/hooks/apis/useVerifyEmail";
+import { useResendOtp } from "@/hooks/apis/useResendOtp";
+import { getErrorMessage } from "@/error/formatError";
 const OTP_EXPIRY = 5 * 60; // â± 5 minutes
 
 const VerifyEmail = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -19,7 +18,8 @@ const VerifyEmail = () => {
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
   const [timeLeft, setTimeLeft] = useState(OTP_EXPIRY);
-  const [loading, setLoading] = useState(false);
+  const { mutateAsync: verifyEmail, isPending: loading } = useVerifyEmail();
+  const { mutateAsync: resendOtp } = useResendOtp();
 
   // â± TIMER
   useEffect(() => {
@@ -88,20 +88,17 @@ const VerifyEmail = () => {
 
     if (finalOtp.length !== 6) return;
 
-    setLoading(true);
-
-    const res = await dispatch(verifyEmail({ email, otp: finalOtp }));
-
-    setLoading(false);
-
-    if (res.meta.requestStatus === "fulfilled") {
-      toast.success(res.payload.message || "Email verified successfully");
-
+    try {
+      const response = await verifyEmail({
+        email,
+        otp: finalOtp,
+      });
+      toast.success(response.message || "Email verified successfully!");
       navigate("/login", {
         state: { email },
       });
-    } else {
-      toast.error(res.payload?.message || "Invalid OTP");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Invalid OTP"));
       setOtp(Array(6).fill(""));
       inputsRef.current[0]?.focus();
     }
@@ -111,12 +108,17 @@ const VerifyEmail = () => {
   const handleResend = async () => {
     if (timeLeft > 0) return;
 
-    await dispatch(resendOtp(email));
-    toast.success("OTP resent");
-
-    setTimeLeft(OTP_EXPIRY);
-    setOtp(Array(6).fill(""));
-    inputsRef.current[0]?.focus();
+    try {
+      const response = await resendOtp({ email });
+      toast.success(response.message || "Otp resend to you registered email");
+      setTimeLeft(OTP_EXPIRY);
+      setOtp(Array(6).fill(""));
+      inputsRef.current[0]?.focus();
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to resend otp"));
+      setOtp(Array(6).fill(""));
+      inputsRef.current[0]?.focus();
+    }
   };
 
   return (

@@ -10,9 +10,10 @@ import {
 } from "@/components/landing";
 import ProductFeatures from "../../../components/landing/ProductFeatures";
 import ProductDemo from "../../../components/landing/ProductDemo";
+import Loader from "@/components/ui/Loader";
 
 const Landing = () => {
-  const { user } = useSelector((state) => state.auth);
+  const { user, token } = useSelector((state) => state.auth);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -20,6 +21,7 @@ const Landing = () => {
     navigate(`/${user.role}/dashboard`, { replace: true });
   }, [user, navigate]);
 
+  if (token) return <Loader text="Checking authentication..." />;
   if (user?.role) return null;
 
   return (

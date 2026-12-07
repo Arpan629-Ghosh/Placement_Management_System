@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.10.1",
+    "@tanstack/react-query": "^5.108.6",
     "axios": "^1.13.2",
     "date-fns": "^4.4.0",
     "dayjs": "^1.11.21",

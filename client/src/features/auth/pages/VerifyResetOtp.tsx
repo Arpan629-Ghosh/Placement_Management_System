@@ -1,15 +1,15 @@
 import { useState, useRef, useEffect } from "react";
-import { useAppDispatch as useDispatch } from "@/app/hooks";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { forgotPassword, verifyResetOtp } from "../authThunks";
 import logo from "@/assets/logo.png";
 import college from "@/assets/college.png";
+import { useVerifyResetOtp } from "@/hooks/apis/useVerifyResetOtp";
+import { useForgotPassword } from "@/hooks/apis/useForgotPassword";
+import { getErrorMessage } from "@/error/formatError";
 
 const OTP_EXPIRY_TIME = 10 * 60; // 10 minutes in seconds
 
 const VerifyResetOtp = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -19,8 +19,9 @@ const VerifyResetOtp = () => {
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
   const [timeLeft, setTimeLeft] = useState(OTP_EXPIRY_TIME);
-  const [isVerifying, setIsVerifying] = useState(false);
-
+  const { mutateAsync: verifyResetOtp, isPending: isVerifying } =
+    useVerifyResetOtp();
+  const { mutateAsync: forgotPassword } = useForgotPassword();
   // â± TIMER COUNTDOWN
   useEffect(() => {
     if (timeLeft <= 0) return;
@@ -89,20 +90,14 @@ const VerifyResetOtp = () => {
 
     if (finalOtp.length !== 6) return;
 
-    setIsVerifying(true);
-
-    const res = await dispatch(verifyResetOtp({ email, otp: finalOtp }));
-
-    setIsVerifying(false);
-
-    if (res.meta.requestStatus === "fulfilled") {
-      toast.success("OTP verified");
-
+    try {
+      const response = await verifyResetOtp({ email, otp: finalOtp });
+      toast.success(response.message || "OTP verified");
       navigate("/reset-password", {
         state: { email, otp: finalOtp },
       });
-    } else {
-      toast.error(res.payload?.message || "Invalid OTP");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Invalid OTP"));
       setOtp(Array(6).fill(""));
       inputsRef.current[0]?.focus();
     }
@@ -112,12 +107,16 @@ const VerifyResetOtp = () => {
   const handleResend = async () => {
     if (timeLeft > 0) return;
 
-    await dispatch(forgotPassword(email));
-    toast.success("OTP resent");
+    try {
+      const response = await forgotPassword({ email });
+      toast.success(response.message || "OTP resent");
 
-    setTimeLeft(OTP_EXPIRY_TIME);
-    setOtp(Array(6).fill(""));
-    inputsRef.current[0]?.focus();
+      setTimeLeft(OTP_EXPIRY_TIME);
+      setOtp(Array(6).fill(""));
+      inputsRef.current[0]?.focus();
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Something went wrong"));
+    }
   };
 
   return (

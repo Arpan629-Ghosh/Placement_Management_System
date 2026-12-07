@@ -1,28 +1,33 @@
 import { useState } from "react";
-import { useAppDispatch as useDispatch, useAppSelector as useSelector } from "@/app/hooks";
-import { registerUser } from "@/features/auth/authThunks";
 import { useNavigate } from "react-router-dom";
 import AuthForm from "../components/AuthForm";
 import { toast } from "react-toastify";
+import { useSignup } from "@/hooks/apis/useSignup";
+import { getErrorMessage } from "@/error/formatError";
+
+export interface SignUpForm {
+  [key: string]: string;
+  name: string;
+  email: string;
+  password: string;
+  role: string;
+}
 
 const Register = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { loading } = useSelector((state) => state.auth);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<SignUpForm>({
     name: "",
     email: "",
     password: "",
     role: "",
   });
+  const { mutateAsync: signup, isPending: loading } = useSignup();
 
-  const handleSubmit = async (e) => {
+  const handleSignup = async (e) => {
     e.preventDefault();
-
-    const res = await dispatch(registerUser(formData));
-
-    if (res.meta.requestStatus === "fulfilled") {
-      toast.success(res.payload.message);
+    try {
+      const response = await signup(formData);
+      toast.success(response.message || "User registration successfully!");
       localStorage.setItem(
         "tempUser",
         JSON.stringify({
@@ -33,9 +38,9 @@ const Register = () => {
       navigate("/verify-email", {
         state: { email: formData.email },
       });
-    } else {
+    } catch (error) {
       toast.error(
-        res.payload?.message || "Registration failed. Please try again.",
+        getErrorMessage(error, "Registration failed. Please try again."),
       );
     }
   };
@@ -56,8 +61,13 @@ const Register = () => {
       title="Create Account"
       fields={fields}
       formData={formData}
-      setFormData={setFormData}
-      onSubmit={handleSubmit}
+      setFormData={(value) =>
+        setFormData((prev) => ({
+          ...prev,
+          ...(typeof value === "function" ? value(prev) : value),
+        }))
+      }
+      onSubmit={handleSignup}
       buttonText={`${loading ? "Registering..." : "Sign Up"}`}
       footer={
         <p className="text-gray-300">

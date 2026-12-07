@@ -1,16 +1,19 @@
 import { useState } from "react";
-import { useAppDispatch as useDispatch, useAppSelector as useSelector } from "@/app/hooks";
-import { loginUser } from "@/features/auth/authThunks";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthForm from "../components/AuthForm";
 import { toast } from "react-toastify";
+import { useLogin } from "@/hooks/apis/useLogin";
+import { getErrorMessage } from "../../../error/formatError";
+
+export interface LoginForm {
+  [key: string]: string;
+  email: string;
+  password: string;
+}
 
 const Login = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-
-  const { loading } = useSelector((state) => state.auth);
 
   // ðŸ” Sources
   const tempUser = JSON.parse(localStorage.getItem("tempUser") || "null");
@@ -26,34 +29,32 @@ const Login = () => {
 
   // eslint-disable-next-line no-irregular-whitespace
   // ðŸ§  State
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<LoginForm>({
     email: initialEmail,
     password: "",
   });
 
   const [rememberMe, setRememberMe] = useState(!!rememberedEmail);
+  const { mutateAsync: login, isPending: loading } = useLogin();
 
   // ðŸš€ Submit
-  const handleSubmit = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
-    const res = await dispatch(loginUser(formData));
-
-    if (res.meta.requestStatus === "fulfilled") {
-      toast.success(res.payload.message || "Login successful");
-      // âœ… Remember Me Logic
+    try {
+      const response = await login(formData);
+      toast.success(response.message || "Login successfully");
       if (rememberMe) {
         localStorage.setItem("rememberedEmail", formData.email);
       } else {
         localStorage.removeItem("rememberedEmail");
       }
 
-      // ðŸ§¹ cleanup temp data
       localStorage.removeItem("tempUser");
 
       navigate("/");
-    } else {
-      toast.error(res.payload?.message || "Login failed. Please try again.");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Login failed"));
     }
   };
 
@@ -101,7 +102,7 @@ const Login = () => {
       fields={fields}
       formData={formData}
       setFormData={setFormData}
-      onSubmit={handleSubmit}
+      onSubmit={handleLogin}
       buttonText={`${loading ? "Logging in..." : "Login"}`}
       footer={
         <p className="text-gray-300">

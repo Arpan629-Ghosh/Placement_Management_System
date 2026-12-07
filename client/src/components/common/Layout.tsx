@@ -1,4 +1,4 @@
-import { useAppDispatch as useDispatch, useAppSelector as useSelector } from "@/app/hooks";
+import { useAppDispatch as useDispatch } from "@/app/hooks";
 import { useNavigate } from "react-router-dom";
 
 import Sidebar, { type SidebarMenuItem } from "./Sidebar";
@@ -7,11 +7,12 @@ import type { ReactNode } from "react";
 
 import Loader from "@/components/ui/Loader";
 
-import { logoutUser } from "@/features/auth/authThunks";
 import { resetStudentState } from "../../features/student/studentSlice";
 import { resetRecruiterState } from "../../features/recruiter/recruiterSlice";
 import { clearNotifications } from "../../features/notifications/notificationSlice";
 import { toast } from "react-toastify";
+import { useLogout } from "@/hooks/apis/useLogout";
+import { getErrorMessage } from "@/error/formatError";
 
 /** Props shared by the dashboard layout and its pages. */
 type LayoutProps = {
@@ -40,21 +41,18 @@ const Layout = ({
 }: LayoutProps) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
-  const { loading } = useSelector((state) => state.auth);
-
+  const { mutateAsync: logout, isPending: loading } = useLogout();
   const handleLogout = async () => {
-    const result = await dispatch(logoutUser());
-
-    if (logoutUser.fulfilled.match(result)) {
-      toast.success(result.payload.message || "Logged out successfully");
+    try {
+      const response = await logout();
+      toast.success(response.message || "Logged out successfully");
       dispatch(resetStudentState());
       dispatch(resetRecruiterState());
       dispatch(clearNotifications());
       navigate("/login", { replace: true });
-    } else {
+    } catch (error) {
       toast.error(
-        result.payload?.message || "Logout failed. Please try again.",
+        getErrorMessage(error, "Logout failed. Please try again."),
       );
     }
   };

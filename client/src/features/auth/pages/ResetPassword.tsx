@@ -1,22 +1,34 @@
 import { useState } from "react";
-import { useAppDispatch as useDispatch } from "@/app/hooks";
-import { resetPassword } from "@/features/auth/authThunks";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import AuthForm from "../components/AuthForm";
+import { useResetPassword } from "@/hooks/apis/useResetPassword";
+import { getErrorMessage } from "@/error/formatError";
+interface ResetPasswordData {
+  [key: string]: string;
+  password: string;
+  confirmPassword: string;
+}
+
+export interface ResetPasswordForm {
+  email: string;
+  otp: string;
+  newPassword: string;
+}
 
 const ResetPassword = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
   const email = location.state?.email;
   const otp = location.state?.otp;
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<ResetPasswordData>({
     password: "",
     confirmPassword: "",
   });
+
+  const { mutateAsync: resetPassword } = useResetPassword();
 
   // ðŸš€ SUBMIT
   const handleSubmit = async () => {
@@ -24,19 +36,16 @@ const ResetPassword = () => {
       return toast.error("Passwords do not match");
     }
 
-    const res = await dispatch(
-      resetPassword({
+    try {
+      const response = await resetPassword({
         email,
         otp,
         newPassword: formData.password,
-      }),
-    );
-
-    if (res.meta.requestStatus === "fulfilled") {
-      toast.success(res.payload.message || "Password reset successful");
+      });
+      toast.success(response.message || "Password reset successful");
       navigate("/login");
-    } else {
-      toast.error(res.payload?.message || "Failed to reset password");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to reset password"));
     }
   };
 

@@ -1,8 +1,13 @@
 import { useAppSelector as useSelector } from "@/app/hooks";
 import { Navigate } from "react-router-dom";
+import Loader from "@/components/ui/Loader";
 
 const ProtectedRoute = ({ children, role }) => {
-  const { user, token } = useSelector((state) => state.auth);
+  const { user, token, loading } = useSelector((state) => state.auth);
+
+  if (token && loading) {
+    return <Loader text="Checking authentication..." />;
+  }
 
   // ❌ not logged in
   if (!token) {
