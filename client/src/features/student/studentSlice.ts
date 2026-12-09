@@ -33,6 +33,8 @@ type StudentState = {
   jobsLoading: boolean;
   jobDetails: any;
   jobDetailsLoading: boolean;
+  jobDetailsError: string | null;
+  applicationDetailsError: string | null;
   applicationsFetched: boolean;
   applicationsLoading: boolean;
   applicationStatusLoading: boolean;
@@ -85,6 +87,8 @@ const initialState: StudentState = {
 
   jobDetails: null,
   jobDetailsLoading: false,
+  jobDetailsError: null,
+  applicationDetailsError: null,
 
   applicationsFetched: false,
   applicationsLoading: false,
@@ -355,16 +359,22 @@ const studentSlice = createSlice({
     builder
       .addCase(getJobDetails.pending, (state) => {
         state.jobDetailsLoading = true;
+        state.jobDetails = null;
+        state.jobDetailsError = null;
         state.error = null;
       })
 
       .addCase(getJobDetails.fulfilled, (state, action) => {
         state.jobDetailsLoading = false;
         state.jobDetails = action.payload.job;
+        state.jobDetailsError = null;
       })
 
       .addCase(getJobDetails.rejected, (state, action) => {
         state.jobDetailsLoading = false;
+        state.jobDetails = null;
+        state.jobDetailsError =
+          action.payload?.message || "Failed to fetch job details";
         state.error = action.payload?.message || "Failed to fetch job details";
       });
 
@@ -428,16 +438,22 @@ const studentSlice = createSlice({
     builder
       .addCase(getApplicationDetails.pending, (state) => {
         state.applicationsLoading = true;
+        state.applicationDetails = null;
+        state.applicationDetailsError = null;
       })
 
       .addCase(getApplicationDetails.fulfilled, (state, action) => {
         state.applicationsLoading = false;
 
         state.applicationDetails = action.payload.application;
+        state.applicationDetailsError = null;
       })
 
       .addCase(getApplicationDetails.rejected, (state, action) => {
         state.applicationsLoading = false;
+        state.applicationDetails = null;
+        state.applicationDetailsError =
+          action.payload?.message || "Failed to fetch application details";
 
         state.error =
           action.payload?.message || "Failed to fetch application details";

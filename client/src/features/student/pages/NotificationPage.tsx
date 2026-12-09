@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useAppDispatch as useDispatch, useAppSelector as useSelector } from "@/app/hooks";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 import Layout from "@/components/common/Layout";
 import Loader from "@/components/ui/Loader";
@@ -27,19 +28,33 @@ const NotificationPage = () => {
     dispatch(getNotifications());
   }, [dispatch]);
 
-  const handleNotificationClick = (notification) => {
+  const handleNotificationClick = async (notification) => {
     if (!notification.isRead) {
-      dispatch(markNotificationRead(notification._id));
+        const result = await dispatch(markNotificationRead(notification._id));
+
+        if (markNotificationRead.rejected.match(result)) {
+          toast.error(
+            result.payload?.message || "Unable to update this notification.",
+          );
+        }
     }
 
     switch (notification.type) {
-      case "application":
-      case "interview":
-        navigate(`/student/applications/${notification.meta?.applicationId}`);
+        case "application":
+        case "interview":
+          if (notification.meta?.applicationId) {
+            navigate(`/student/applications/${notification.meta.applicationId}`);
+          } else {
+            toast.error("This notification has no application to open.");
+          }
         break;
 
       case "job":
-        navigate(`/student/jobs/${notification.meta?.jobId}`);
+          if (notification.meta?.jobId) {
+            navigate(`/student/jobs/${notification.meta.jobId}`);
+          } else {
+            toast.error("This notification has no job opening to open.");
+          }
         break;
 
       default:

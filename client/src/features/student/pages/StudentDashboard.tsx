@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import { useAppDispatch as useDispatch, useAppSelector as useSelector } from "@/app/hooks";
-
+import {
+  useAppDispatch as useDispatch,
+  useAppSelector as useSelector,
+} from "@/app/hooks";
 import Layout from "@/components/common/Layout";
-import Loader from "@/components/ui/Loader";
 import { Briefcase, FileText, Award, UserCheck } from "lucide-react";
-
 import DashboardHeader from "@/components/layout/DashboardHeader";
 import DashboardStatCard from "@/components/common/cards/DashboardStatCard";
 import SearchBar from "@/components/common/inputs/SearchBar";
 import EmptyState from "@/components/layout/EmptyState";
 import JobCard from "../components/JobCard";
 import ApplicationCard from "../components/ApplicationCard";
-
 import { getDashboard } from "../studentThunks";
 import { studentSidebarMenu } from "../constants/SidebarMenu";
+import DashboardSkeleton from "@/components/common/DashboardSkeleton";
 
 const StudentDashboard = () => {
   const dispatch = useDispatch();
@@ -78,18 +78,7 @@ const StudentDashboard = () => {
   ];
 
   if (!dashboardFetched) {
-    return (
-      <Layout
-        sidebarMenu={studentSidebarMenu}
-        navbarTitle="Student Dashboard"
-        navbarSubtitle="Manage jobs and applications"
-        userName={profile?.user?.name}
-        department={profile?.department}
-        profilePicture={profile?.profilePicture?.url}
-      >
-        <Loader text="Loading Dashboard..." />
-      </Layout>
-    );
+    return <DashboardSkeleton role="student" />;
   }
 
   const formatAppliedAt = (value) => {

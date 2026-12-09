@@ -1,5 +1,8 @@
 import { useEffect } from "react";
-import { useAppDispatch as useDispatch, useAppSelector as useSelector } from "@/app/hooks";
+import {
+  useAppDispatch as useDispatch,
+  useAppSelector as useSelector,
+} from "@/app/hooks";
 import { Navigate } from "react-router-dom";
 
 import Loader from "@/components/ui/Loader";
@@ -20,7 +23,7 @@ const StudentProfileGuard = ({ children }) => {
   }, [dispatch, profileFetched, profileLoading]);
 
   if (!profileFetched) {
-    return <Loader text="Checking profile..." />;
+    return <Loader size="md" text="Fetching your profile..." />;
   }
 
   if (!profile) {

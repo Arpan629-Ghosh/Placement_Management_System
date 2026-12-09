@@ -1,59 +1,46 @@
+
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { AuthUser } from "@/types/apis/auth.types";
 
-const token = localStorage.getItem("token");
-const storedUser = localStorage.getItem("user");
-
-const readStoredUser = (): AuthUser | null => {
-  if (!storedUser) return null;
-
-  try {
-    return JSON.parse(storedUser) as AuthUser;
-  } catch {
-    localStorage.removeItem("user");
-    return null;
-  }
-};
-
-const user = readStoredUser();
+type AuthStatus =
+  | "checking"
+  | "authenticated"
+  | "unauthenticated";
 
 type AuthState = {
   user: AuthUser | null;
-  token: string | null;
-  isAuthenticated: boolean;
+  status: AuthStatus;
 };
 
 const initialState: AuthState = {
-  user,
-  token,
-  isAuthenticated: Boolean(token),
+  user: null,
+  status: "checking",
 };
 
 const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
-    setCredentials: (
-      state,
-      action: PayloadAction<{ token: string; user: AuthUser }>,
-    ) => {
-      state.token = action.payload.token;
-      state.user = action.payload.user;
-      state.isAuthenticated = true;
-    },
-    setUser: (state, action: PayloadAction<AuthUser>) => {
+    setAuthenticated: (state, action: PayloadAction<AuthUser>) => {
       state.user = action.payload;
-      state.isAuthenticated = Boolean(state.token);
+      state.status = "authenticated";
     },
+
+    setChecking: (state) => {
+      state.status = "checking";
+    },
+
     clearAuth: (state) => {
       state.user = null;
-      state.token = null;
-      state.isAuthenticated = false;
+      state.status = "unauthenticated";
     },
   },
 });
 
-export const { setCredentials, setUser, clearAuth } =
-  authSlice.actions;
+export const {
+  setAuthenticated,
+  setChecking,
+  clearAuth,
+} = authSlice.actions;
 
 export default authSlice.reducer;

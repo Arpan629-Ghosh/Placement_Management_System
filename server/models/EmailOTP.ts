@@ -1,5 +1,5 @@
 import mongoose, {Schema} from "mongoose";
-import { EmailOTP } from "../types/models/emailOtp.js";
+import type { EmailOTP } from "../types/models/emailOtp.js";
 
 const emailOTPSchema = new Schema<EmailOTP>(
   {

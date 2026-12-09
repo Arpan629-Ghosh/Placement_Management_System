@@ -13,7 +13,7 @@ import ProductDemo from "../../../components/landing/ProductDemo";
 import Loader from "@/components/ui/Loader";
 
 const Landing = () => {
-  const { user, token } = useSelector((state) => state.auth);
+  const { user, status } = useSelector((state) => state.auth);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -21,8 +21,11 @@ const Landing = () => {
     navigate(`/${user.role}/dashboard`, { replace: true });
   }, [user, navigate]);
 
-  if (token) return <Loader text="Checking authentication..." />;
-  if (user?.role) return null;
+  if (status === "checking") {
+    return <Loader text="Checking authentication..." />;
+  }
+
+  if (status === "authenticated" && user?.role) return null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white flex flex-col">

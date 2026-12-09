@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useAppDispatch as useDispatch, useAppSelector as useSelector } from "@/app/hooks";
 
 import Layout from "@/components/common/Layout";
@@ -18,20 +18,75 @@ const JobDetailsPage = () => {
 
   const dispatch = useDispatch();
 
-  const { jobDetails, loading, jobDetailsLoading, profile } = useSelector(
-    (state) => state.student,
-  );
+  const {
+    jobDetails,
+    loading,
+    jobDetailsLoading,
+    jobDetailsError,
+    profile,
+  } = useSelector((state) => state.student);
 
   const [applyModalOpen, setApplyModalOpen] = useState(false);
 
   useEffect(() => {
-    dispatch(getJobDetails(jobId));
+    let active = true;
+
+    if (!jobId) {
+      toast.error("This job is no longer available.");
+      return () => {
+        active = false;
+      };
+    }
+
+    dispatch(getJobDetails(jobId)).then((result) => {
+      if (active && getJobDetails.rejected.match(result)) {
+        toast.error(
+          result.payload?.message ||
+            "Unable to load this job. It may no longer be available.",
+        );
+      }
+    });
+
+    return () => {
+      active = false;
+    };
   }, [dispatch, jobId]);
 
-  if (jobDetailsLoading || !jobDetails) {
+  if (jobDetailsLoading || (jobId && !jobDetails && !jobDetailsError)) {
     return (
       <Layout sidebarMenu={studentSidebarMenu}>
         <Loader text="Loading Job..." />
+      </Layout>
+    );
+  }
+
+  if (!jobId || !jobDetails) {
+    return (
+      <Layout
+        sidebarMenu={studentSidebarMenu}
+        navbarTitle="Job Details"
+        navbarSubtitle="Opportunity Details"
+        userName={profile?.user?.name}
+        department={profile?.department}
+        profilePicture={profile?.profilePicture?.url}
+      >
+        <div
+          role="alert"
+          className="rounded-3xl border border-amber-200 bg-amber-50 p-8 text-center"
+        >
+          <h1 className="text-2xl font-bold text-slate-900">
+            Job details are unavailable
+          </h1>
+          <p className="mt-2 text-slate-600">
+            This opening may have been closed or removed.
+          </p>
+          <Link
+            to="/student/jobs"
+            className="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700"
+          >
+            Browse available jobs
+          </Link>
+        </div>
       </Layout>
     );
   }

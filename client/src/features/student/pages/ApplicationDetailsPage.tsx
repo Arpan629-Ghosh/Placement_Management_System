@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { useAppDispatch as useDispatch, useAppSelector as useSelector } from "@/app/hooks";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import Layout from "@/components/common/Layout";
 import Loader from "@/components/ui/Loader";
@@ -15,18 +15,42 @@ import ResumeSnapshotCard from "../components/ResumeSnapshotCard";
 import ApplicationStatusBadge from "../components/ApplicationStatusBadge";
 
 import { getApplicationDetails } from "../studentThunks";
+import { toast } from "react-toastify";
 
 const ApplicationDetailsPage = () => {
   const dispatch = useDispatch();
 
   const { applicationId } = useParams();
 
-  const { profile, applicationDetails, applicationsLoading } = useSelector(
-    (state) => state.student,
-  );
+  const {
+    profile,
+    applicationDetails,
+    applicationDetailsError,
+    applicationsLoading,
+  } = useSelector((state) => state.student);
 
   useEffect(() => {
-    dispatch(getApplicationDetails(applicationId));
+    let active = true;
+
+    if (!applicationId) {
+      toast.error("This application is no longer available.");
+      return () => {
+        active = false;
+      };
+    }
+
+    dispatch(getApplicationDetails(applicationId)).then((result) => {
+      if (active && getApplicationDetails.rejected.match(result)) {
+        toast.error(
+          result.payload?.message ||
+            "Unable to load this application. It may no longer be available.",
+        );
+      }
+    });
+
+    return () => {
+      active = false;
+    };
   }, [dispatch, applicationId]);
 
   const {
@@ -50,12 +74,32 @@ const ApplicationDetailsPage = () => {
       department={profile?.department}
       profilePicture={profile?.profilePicture?.url}
     >
-      {(applicationsLoading || !applicationDetails) && (
+      {applicationsLoading ||
+      (applicationId &&
+        !applicationDetails &&
+        !applicationDetailsError) ? (
         <div className="py-10">
           <Loader text="Loading Application..." />
         </div>
-      )}
-
+      ) : !applicationId || !applicationDetails ? (
+        <div
+          role="alert"
+          className="rounded-3xl border border-amber-200 bg-amber-50 p-8 text-center"
+        >
+          <h1 className="text-2xl font-bold text-slate-900">
+            Application details are unavailable
+          </h1>
+          <p className="mt-2 text-slate-600">
+            This application may have been removed.
+          </p>
+          <Link
+            to="/student/applications"
+            className="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700"
+          >
+            View my applications
+          </Link>
+        </div>
+      ) : (
       <div className="space-y-8">
         {/* Header */}
 
@@ -189,6 +233,7 @@ const ApplicationDetailsPage = () => {
           </div>
         </div>
       </div>
+      )}
     </Layout>
   );
 };

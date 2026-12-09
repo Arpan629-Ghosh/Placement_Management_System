@@ -45,7 +45,7 @@ interface User {
 }
 
 export interface LoginPayload {
-  token: string;
+  accessToken: string;
   user: User;
 }
 

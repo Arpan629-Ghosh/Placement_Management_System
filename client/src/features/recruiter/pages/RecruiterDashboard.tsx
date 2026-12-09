@@ -1,18 +1,17 @@
 import { useEffect } from "react";
-import { useAppDispatch as useDispatch, useAppSelector as useSelector } from "@/app/hooks";
-
+import {
+  useAppDispatch as useDispatch,
+  useAppSelector as useSelector,
+} from "@/app/hooks";
 import Layout from "@/components/common/Layout";
-import Loader from "@/components/ui/Loader";
-
 import { recruiterSidebarMenu } from "../constants/sidebarMenu";
-
 import { getRecruiterDashboard, getRecruiterProfile } from "../recruiterThunks";
-
 import DashboardHero from "../components/DashboardHero";
 import DashboardStats from "../components/DashboardStats";
 import ApplicationPipeline from "../components/ApplicationPipeline";
 import RecentApplications from "../components/RecentApplications";
 import RecentJobs from "../components/RecentJobs";
+import DashboardSkeleton from "@/components/common/DashboardSkeleton";
 
 const RecruiterDashboard = () => {
   const dispatch = useDispatch();
@@ -30,13 +29,7 @@ const RecruiterDashboard = () => {
   }, [dispatch, profile]);
 
   if (dashboardLoading || !profile || !dashboard) {
-    return (
-      <Layout sidebarMenu={recruiterSidebarMenu}>
-        <div className="py-10">
-          <Loader text="Loading Dashboard..." />
-        </div>
-      </Layout>
-    );
+    return <DashboardSkeleton role="recruiter" />;
   }
 
   const { stats, recentApplications, recentJobs } = dashboard;
@@ -53,7 +46,7 @@ const RecruiterDashboard = () => {
       <div className="space-y-8">
         {/* Hero */}
 
-        <DashboardHero profile={profile}  />
+        <DashboardHero profile={profile} />
 
         {/* Stats */}
 

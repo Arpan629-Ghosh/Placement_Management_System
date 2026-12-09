@@ -7,6 +7,7 @@ import path from "path";
 import { env } from "./config/env.js";
 import { apiRouter } from "./routes/index.js";
 import { errorHandler } from "./middlewares/errorHandler/errorHandler.js";
+import cookieParser from "cookie-parser";
 
 export function createApp() {
   const app = express();
@@ -31,6 +32,7 @@ export function createApp() {
 
   app.use(express.json()); // Parse JSON req body
 
+  app.use(cookieParser());
   app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
   //test route

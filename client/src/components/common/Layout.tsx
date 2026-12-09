@@ -1,11 +1,9 @@
 import { useAppDispatch as useDispatch } from "@/app/hooks";
 import { useNavigate } from "react-router-dom";
-
+import { useState } from "react";
 import Sidebar, { type SidebarMenuItem } from "./Sidebar";
 import Navbar from "./Navbar";
 import type { ReactNode } from "react";
-
-import Loader from "@/components/ui/Loader";
 
 import { resetStudentState } from "../../features/student/studentSlice";
 import { resetRecruiterState } from "../../features/recruiter/recruiterSlice";
@@ -13,6 +11,7 @@ import { clearNotifications } from "../../features/notifications/notificationSli
 import { toast } from "react-toastify";
 import { useLogout } from "@/hooks/apis/useLogout";
 import { getErrorMessage } from "@/error/formatError";
+import LogoutConfirmModal from "./LogoutConfirmModal";
 
 /** Props shared by the dashboard layout and its pages. */
 type LayoutProps = {
@@ -42,10 +41,13 @@ const Layout = ({
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { mutateAsync: logout, isPending: loading } = useLogout();
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+
   const handleLogout = async () => {
     try {
       const response = await logout();
       toast.success(response.message || "Logged out successfully");
+      setLogoutModalOpen(false);
       dispatch(resetStudentState());
       dispatch(resetRecruiterState());
       dispatch(clearNotifications());
@@ -57,17 +59,13 @@ const Layout = ({
     }
   };
 
-  if (loading) {
-    return <Loader text="Logging out..." />;
-  }
-
   return (
     <div className="h-screen flex overflow-hidden bg-slate-50">
       <Sidebar
         title={title}
         subtitle={subtitle}
         menuItems={sidebarMenu}
-        onLogout={handleLogout}
+        onLogout={() => setLogoutModalOpen(true)}
       />
 
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -83,6 +81,12 @@ const Layout = ({
           <div className="max-w-[1600px] mx-auto">{children}</div>
         </main>
       </div>
+      <LogoutConfirmModal
+        open={logoutModalOpen}
+        loading={loading}
+        onCancel={() => setLogoutModalOpen(false)}
+        onConfirm={handleLogout}
+      />
     </div>
   );
 };

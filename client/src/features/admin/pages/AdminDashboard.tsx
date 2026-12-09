@@ -1,20 +1,18 @@
 import { useEffect } from "react";
-import { useAppDispatch as useDispatch, useAppSelector as useSelector } from "@/app/hooks";
-
+import {
+  useAppDispatch as useDispatch,
+  useAppSelector as useSelector,
+} from "@/app/hooks";
 import Layout from "@/components/common/Layout";
-import Loader from "@/components/ui/Loader";
-
 import { adminSidebarMenu } from "../constants/adminSidebarMenu";
-
 import { getDashboardStats, getGraphAnalytics } from "../adminThunks";
-
 import { Users, Briefcase, UserCheck, FileText } from "lucide-react";
 import ReportCard from "../components/ReportCard";
 import Charts from "../components/Charts";
+import DashboardSkeleton from "@/components/common/DashboardSkeleton";
 
 const AdminDashboard = () => {
   const dispatch = useDispatch();
-
   const { stats, analytics, loading } = useSelector((state) => state.admin);
 
   useEffect(() => {
@@ -23,15 +21,7 @@ const AdminDashboard = () => {
   }, [dispatch]);
 
   if (loading && !stats) {
-    return (
-      <Layout
-        sidebarMenu={adminSidebarMenu}
-        title="Admin Portal"
-        subtitle="Placement Management System"
-      >
-        <Loader text="Loading Dashboard..." />
-      </Layout>
-    );
+    return <DashboardSkeleton role="admin" />;
   }
 
   return (

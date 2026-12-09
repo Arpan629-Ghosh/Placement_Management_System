@@ -135,7 +135,10 @@ Administrators can:
 
 # 5. Authentication and Authorization
 
-The backend uses **JWT-based authentication**.
+The application uses short-lived JWT access tokens and rotating refresh tokens.
+Access tokens are kept in client memory and sent as Bearer tokens. Refresh tokens
+are stored in an HTTP-only cookie and their hashes are persisted as refresh
+sessions on the server.
 
 Authentication flow:
 
@@ -149,10 +152,10 @@ Email Verification
 Login
    │
    ▼
-JWT Token
+Access token + HTTP-only refresh cookie
    │
    ▼
-Protected API
+Protected API (automatic refresh after an expired access token)
    │
    ▼
 Authentication Middleware
@@ -167,9 +170,10 @@ Role Authorization
 * Email verification using OTP
 * Login
 * Logout
+* Refresh-token rotation and session revocation
 * Forgot password
 * Reset password
-* JWT authentication
+* JWT access-token authentication
 * Protected routes
 * Role-based authorization
 
@@ -508,6 +512,7 @@ POST /api/auth/register
 POST /api/auth/verify-email
 POST /api/auth/resend-otp
 POST /api/auth/login
+POST /api/auth/refresh
 POST /api/auth/logout
 POST /api/auth/forgot-password
 POST /api/auth/reset-password
@@ -573,24 +578,20 @@ API responses follow a consistent JSON-based response structure wherever applica
 
 The backend requires environment variables for sensitive configuration.
 
-Typical variables include:
+Authentication-related variables include:
 
 ```env
-PORT=
-MONGODB_URI=
-
-JWT_SECRET=
-JWT_EXPIRES_IN=
-
-EMAIL_USER=
-EMAIL_PASSWORD=
-
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
-
-GEMINI_API_KEY=
+ACCESS_TOKEN_SECRET=
+JWT_ACCESS_EXPIRES_IN=
+REFRESH_TOKEN_EXPIRES_DAYS=7
+REFRESH_COOKIE_SAME_SITE=lax
+CLIENT_URL=
 ```
+
+`ACCESS_TOKEN_SECRET` falls back to the legacy `JWT_SECRET` variable when unset.
+The refresh-token lifetime defaults to seven days; `REFRESH_COOKIE_SAME_SITE`
+defaults to `lax`. Other required service variables are validated at server
+startup in `server/config/env.ts`.
 
 Do not commit `.env` files or API keys to Git.
 

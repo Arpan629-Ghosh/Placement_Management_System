@@ -3,14 +3,13 @@ import { Navigate } from "react-router-dom";
 import Loader from "@/components/ui/Loader";
 
 const PublicRoute = ({ children }) => {
-  const { user, token, loading } = useSelector((state) => state.auth);
+  const { user, status } = useSelector((state) => state.auth);
 
-  if (token && loading) {
+  if (status === "checking") {
     return <Loader text="Checking authentication..." />;
   }
 
-  // ✅ if logged in → redirect to dashboard
-  if (user && token) {
+  if (status === "authenticated" && user) {
     return <Navigate to={`/${user.role}/dashboard`} replace />;
   }
 

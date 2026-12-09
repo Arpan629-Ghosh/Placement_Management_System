@@ -13,13 +13,20 @@ import { studentSidebarMenu } from "../constants/SidebarMenu";
 
 import { getJobs, applyForJob } from "../studentThunks";
 import { toast } from "react-toastify";
+import { BriefcaseBusiness, RotateCw, Sparkles } from "lucide-react";
 
 const JobsPage = () => {
   const dispatch = useDispatch();
 
-  const { jobs, loading, profile, jobPagination } = useSelector(
-    (state) => state.student,
-  );
+  const {
+    jobs,
+    loading,
+    jobsFetched,
+    jobsLoading,
+    error,
+    profile,
+    jobPagination,
+  } = useSelector((state) => state.student);
 
   const [search, setSearch] = useState("");
   const [jobType, setJobType] = useState("");
@@ -54,6 +61,10 @@ const JobsPage = () => {
       }),
     );
   };
+
+  const hasActiveFilters = Boolean(
+    search.trim() || jobType || location.trim(),
+  );
 
   return (
     <Layout
@@ -147,8 +158,77 @@ const JobsPage = () => {
 
         {/* Jobs */}
 
-        {loading ? (
+        {jobsLoading || (!jobsFetched && !error) ? (
           <Loader text="Loading Jobs..." />
+        ) : !jobsFetched && error ? (
+          <div
+            role="alert"
+            className="rounded-2xl border border-rose-200 bg-rose-50 px-6 py-8 text-center"
+          >
+            <h2 className="text-lg font-semibold text-rose-900">
+              We couldn't load the jobs
+            </h2>
+            <p className="mt-2 text-sm text-rose-700">
+              Please try again in a moment.
+            </p>
+            <button
+              type="button"
+              onClick={() => fetchJobs(1)}
+              className="mt-4 rounded-xl bg-rose-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-800 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2"
+            >
+              Try again
+            </button>
+          </div>
+        ) : jobs.length === 0 ? (
+          <div className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-indigo-50 to-violet-100 px-6 py-12 text-center shadow-sm sm:px-12">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-indigo-600 shadow-md shadow-indigo-200/60">
+              {hasActiveFilters ? (
+                <BriefcaseBusiness size={30} />
+              ) : (
+                <Sparkles size={30} />
+              )}
+            </div>
+
+            <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-700">
+              <span className="h-2 w-2 rounded-full bg-violet-500" />
+              {hasActiveFilters ? "Try another search" : "Upcoming openings"}
+            </p>
+
+            <h2 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              {hasActiveFilters
+                ? "No jobs match your filters"
+                : "No openings just yet"}
+            </h2>
+            <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-slate-600 sm:text-base">
+              {hasActiveFilters
+                ? "Try changing your keywords, job type, or location to find more opportunities."
+                : "There are no jobs open for applications right now. New opportunities will appear here as soon as they're posted—please check back soon."}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (hasActiveFilters) {
+                  setSearch("");
+                  setJobType("");
+                  setLocation("");
+                  setSort("latest");
+                } else {
+                  fetchJobs(1);
+                }
+              }}
+              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:-translate-y-0.5 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            >
+              {hasActiveFilters ? (
+                "Clear filters"
+              ) : (
+                <>
+                  <RotateCw size={16} />
+                  Check for openings
+                </>
+              )}
+            </button>
+          </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {jobs.map((job) => (

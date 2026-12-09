@@ -10,6 +10,7 @@ import {
 import NotificationDropdown from "@/features/notifications/components/NotificationDropdown";
 import { useNavigate } from "react-router-dom";
 import type { Notification } from "@/features/notifications/notificationTypes";
+import { toast } from "react-toastify";
 
 /** Props shown in the shared application navigation bar. */
 type NavbarProps = {
@@ -62,7 +63,13 @@ const Navbar = ({ title, subtitle, userName, department, profilePicture }: Navba
 
   const handleNotificationClick = async (notification: Notification) => {
     if (!notification.isRead) {
-      await dispatch(markNotificationRead(notification._id));
+      const result = await dispatch(markNotificationRead(notification._id));
+
+      if (markNotificationRead.rejected.match(result)) {
+        toast.error(
+          result.payload?.message || "Unable to update this notification.",
+        );
+      }
     }
 
     setOpenNotifications(false);
@@ -72,12 +79,16 @@ const Navbar = ({ title, subtitle, userName, department, profilePicture }: Navba
       case "interview":
         if (notification.meta?.applicationId) {
           navigate(`/student/applications/${notification.meta.applicationId}`);
+        } else {
+          toast.error("This notification has no application to open.");
         }
         break;
 
       case "job":
         if (notification.meta?.jobId) {
           navigate(`/student/jobs/${notification.meta.jobId}`);
+        } else {
+          toast.error("This notification has no job opening to open.");
         }
         break;
 

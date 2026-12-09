@@ -10,7 +10,7 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
 
       return;
     }
-
+    console.error("Unexpected error:", error);
      res.status(500).json({
         success: false,
         message: "Internal server error",
